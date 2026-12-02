@@ -21,7 +21,7 @@ from src.analysis.periodo_padrao import (
     ANO_INICIO_ANALISE,
     ANO_INICIO_SERIE_HISTORICA,
 )
-from src.fetch_malha_municipios import carregar_malha_com_municipio
+from src.fetch_malha_municipios import NOME_OFICIAL_PATH, carregar_malha_com_municipio
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLES_DIR = ROOT / "outputs" / "tables"
@@ -358,6 +358,26 @@ def gerar_resumo_periodo_municipios() -> list[dict]:
     return resumo
 
 
+def gerar_nomes_municipios() -> dict[str, str]:
+    """Chave do projeto (maiúsculas, sem acento, como na fonte SIP/PROCERGS)
+    -> nome oficial do IBGE, com acento, para o portal exibir. Vem de
+    outputs/tables/municipio_nome_oficial.csv (src/fetch_malha_municipios.py,
+    API de localidades do IBGE); nada é escrito à mão nem derivado por
+    heurística. Município do dataset sem nome na API fica de fora do JSON --
+    o portal o mostra como está -- e é listado aqui na saída."""
+    oficiais = pd.read_csv(NOME_OFICIAL_PATH, dtype={"codigo_ibge": str})
+    if oficiais.municipio.duplicated().any():
+        duplicadas = sorted(oficiais.municipio[oficiais.municipio.duplicated()])
+        raise ValueError(f"Chave normalizada repetida em {NOME_OFICIAL_PATH.name}: {duplicadas}")
+    nomes = dict(zip(oficiais.municipio, oficiais.nome_oficial))
+
+    municipios = sorted(_municipio_ano_processado().municipio.unique())
+    sem_nome = [m for m in municipios if m not in nomes]
+    if sem_nome:
+        print(f"AVISO: {len(sem_nome)} município(s) sem nome oficial na API do IBGE, exibidos como na fonte: {sem_nome}")
+    return {m: nomes[m] for m in municipios if m in nomes}
+
+
 # Tabelas por município publicadas em docs/assets/data/tables/, geradas de
 # data/processed/violencia_rs_municipio_ano.csv. Lista explícita, como
 # RELATORIOS_PARA_PORTAL (que é só de CSVs de outputs/reports/): uma tabela
@@ -366,10 +386,12 @@ def gerar_resumo_periodo_municipios() -> list[dict]:
 TABELAS_MUNICIPAIS_PARA_PORTAL = [
     "municipios_serie_anual",
     "municipios_resumo_periodo",
+    "municipios_nomes",
 ]
 _GERADORES_TABELAS_MUNICIPAIS = {
     "municipios_serie_anual": (gerar_serie_anual_municipios, {"separators": (",", ":")}),
     "municipios_resumo_periodo": (gerar_resumo_periodo_municipios, {"indent": 2}),
+    "municipios_nomes": (gerar_nomes_municipios, {"indent": 0}),
 }
 
 

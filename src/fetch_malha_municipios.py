@@ -25,6 +25,10 @@ OUTPUT_DIR = Path(__file__).resolve().parent.parent / "outputs" / "tables"
 MALHA_PATH = RAW_DIR / "malha_municipios_rs.geojson"
 MALHA_REFERENCIA_PATH = REFERENCE_DIR / "malha_municipios_rs_2025_intermediaria.geojson"
 CODIGO_NOME_PATH = OUTPUT_DIR / "municipio_codigo_ibge.csv"
+# Nome oficial (com acento e grafia do IBGE) ao lado da chave normalizada do
+# projeto -- arquivo à parte para não mudar o esquema de municipio_codigo_ibge.csv,
+# que tem outros consumidores. Usado só para exibir nomes no portal.
+NOME_OFICIAL_PATH = OUTPUT_DIR / "municipio_nome_oficial.csv"
 
 UF_RS = 43
 
@@ -79,6 +83,23 @@ def busca_codigo_nome() -> list[tuple[str, str]]:
     return [(str(m["id"]), normaliza_municipio(m["nome"])) for m in municipios]
 
 
+def busca_nome_oficial() -> list[tuple[str, str, str]]:
+    """Busca (codigo_ibge, municipio, nome_oficial): a chave normalizada do
+    projeto (normaliza_municipio) e o nome como o IBGE o publica, com acento
+    -- mesma resposta da API de localidades de busca_codigo_nome()."""
+    municipios = get_json(URL_LOCALIDADES)
+    return [(str(m["id"]), normaliza_municipio(m["nome"]), m["nome"]) for m in municipios]
+
+
+def salvar_nome_oficial() -> None:
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    registros = busca_nome_oficial()
+    pd.DataFrame(registros, columns=["codigo_ibge", "municipio", "nome_oficial"]).to_csv(
+        NOME_OFICIAL_PATH, index=False, encoding="utf-8"
+    )
+    print(f"Salvo em {NOME_OFICIAL_PATH} — {len(registros)} municípios")
+
+
 def carregar_malha_com_municipio() -> gpd.GeoDataFrame:
     """Carrega a malha geográfica (data/raw/malha_municipios_rs.geojson) já
     com a coluna 'municipio' (nome normalizado), via join por código IBGE
@@ -105,6 +126,8 @@ def main() -> None:
         for codigo, municipio in codigo_nome:
             f.write(f"{codigo},{municipio}\n")
     print(f"Salvo em {CODIGO_NOME_PATH} — {len(codigo_nome)} municípios")
+
+    salvar_nome_oficial()
 
 
 if __name__ == "__main__":
