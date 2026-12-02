@@ -66,7 +66,12 @@
     $("#cartoes").innerHTML = tipos.map(t => {
       const taxa = reg["t_" + t], casos = reg["c_" + t];
       const r = abaixoPiso ? null : ranking(t, taxa);
+      // A comparação usa os valores exatos; só o texto considera o que aparece na tela:
+      // se taxa e mediana arredondadas coincidem, "acima"/"abaixo" pareceria contradição.
       const acima = taxa > med[t];
+      const naMediana = fmtTaxa(taxa) === fmtTaxa(med[t]);
+      const cmpClasse = naMediana ? "" : (acima ? " up" : " down");
+      const cmpTexto = naMediana ? "Na mediana" : (acima ? "Acima da mediana" : "Abaixo da mediana");
       return `<div class="mcard">
         <span class="mcard-tipo" style="color:${CRIME_COLOR[t]}">${t}</span>
         <span class="mcard-taxa">${fmtTaxa(taxa)}</span>
@@ -74,7 +79,7 @@
         <span class="mcard-cmp">${abaixoPiso
           ? `<span class="cmp-na">Sem ranking: município abaixo de ${fmtInt(PISO)} hab.</span>`
           : `<span class="cmp-pos">${r.pos}º entre ${r.n} municípios comparáveis</span>
-             <span class="cmp-med ${acima ? "up" : "down"}">${acima ? "Acima" : "Abaixo"} da mediana, de ${fmtTaxa(med[t])}</span>`}</span>
+             <span class="cmp-med${cmpClasse}">${cmpTexto}, de ${fmtTaxa(med[t])}</span>`}</span>
       </div>`;
     }).join("");
 
