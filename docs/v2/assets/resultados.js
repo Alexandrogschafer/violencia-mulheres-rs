@@ -7,6 +7,12 @@
   };
   const ORDEM = ["Ameaça", "Lesão Corporal", "Estupro", "Feminicídio Tentado", "Feminicídio Consumado"];
   const MESES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+  const N_TIPOS = ORDEM.length;
+  // Nome do mês por extenso e em minúsculas, a partir do número (1–12).
+  const mesExtenso = m => new Date(2000, m - 1, 1).toLocaleString("pt-BR", { month: "long" }).toLowerCase();
+  // "A", "A e B", "A, B e C".
+  const lista = xs => xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " e " + xs[xs.length - 1];
+  const plural = (n, um, varios) => n === 1 ? um : varios;
 
   const num = (n, d = 2) => n === null || n === undefined ? "—"
     : n.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -74,11 +80,15 @@
       ]));
     const sobem = tOrd.filter(r => r.significativo_linregress_5pct && r.slope > 0).map(r => r.tipo_crime);
     const caem = tOrd.filter(r => r.significativo_linregress_5pct && r.slope < 0).map(r => r.tipo_crime);
-    $("#r-tendencia").textContent =
-      `Entre 2018 e 2025, ${caem.join(", ")} ${caem.length > 1 ? "caem" : "cai"} de forma significativa a 5%; ` +
-      `${sobem.join(", ")} ${sobem.length > 1 ? "sobem" : "sobe"}. ` +
-      `Os demais não atingem significância — com oito anos de série, o poder estatístico é baixo.`;
-    $("#s-tendencia").textContent = `${caem.length} em queda, ${sobem.length} em alta`;
+    const frases = [];
+    if (caem.length) frases.push(`${lista(caem)} ${plural(caem.length, "cai", "caem")}`);
+    if (sobem.length) frases.push(`${lista(sobem)} ${plural(sobem.length, "sobe", "sobem")}`);
+    $("#r-tendencia").textContent = frases.length
+      ? `Entre 2018 e 2025, ${frases[0]} de forma significativa a 5%${frases[1] ? "; " + frases[1] : ""}. ` +
+        `Os demais não atingem significância — com oito anos de série, o poder estatístico é baixo.`
+      : `Entre 2018 e 2025, nenhum tipo tem tendência significativa a 5% — com oito anos de série, o poder estatístico é baixo.`;
+    $("#s-tendencia").textContent =
+      `${caem.length} ${plural(caem.length, "tipo", "tipos")} em queda, ${sobem.length} em alta`;
 
     /* ---------- 2. Sazonalidade ---------- */
     let tipoSaz = "Ameaça";
@@ -119,10 +129,10 @@
           }
         }
       });
-      const ac = d.filter(x => x.destaque_5pct && x.direcao === "acima").map(x => x.mes_nome);
-      const ab = d.filter(x => x.destaque_5pct && x.direcao === "abaixo").map(x => x.mes_nome);
+      const ac = d.filter(x => x.destaque_5pct && x.direcao === "acima").map(x => mesExtenso(x.mes));
+      const ab = d.filter(x => x.destaque_5pct && x.direcao === "abaixo").map(x => mesExtenso(x.mes));
       $("#r-saz-tipo").textContent = sig
-        ? `Em ${tipoSaz}, destacam-se para cima ${ac.join(", ") || "nenhum mês"}; para baixo, ${ab.join(", ") || "nenhum mês"}.`
+        ? `Em ${tipoSaz}, destacam-se para cima ${lista(ac) || "nenhum mês"}; para baixo, ${lista(ab) || "nenhum mês"}.`
         : `${tipoSaz} não apresenta diferença significativa entre os meses.`;
     }
 
@@ -139,10 +149,11 @@
         [r.tipo_crime + " " + selo(r.significativo_5pct), r.n_obs, num(r.estatistica_h, 2), pval(r.p_valor)]));
     const sazSig = ORDEM.filter(t => (kruskal.find(r => r.tipo_crime === t) || {}).significativo_5pct);
     $("#r-sazonalidade").textContent =
-      `${sazSig.join(" e ")} ${sazSig.length > 1 ? "apresentam" : "apresenta"} diferença significativa entre os meses; ` +
+      `${lista(sazSig)} ${plural(sazSig.length, "apresenta", "apresentam")} diferença significativa entre os meses; ` +
       `os demais não. Feminicídio não mostra sazonalidade detectável — esperado para eventos raros, com contagem mensal pequena. ` +
       `Use o seletor acima para ver cada tipo.`;
-    $("#s-sazonalidade").textContent = `${sazSig.length} de 5 tipos com variação mensal`;
+    $("#s-sazonalidade").textContent =
+      `${sazSig.length} dos ${N_TIPOS} tipos ${plural(sazSig.length, "varia", "variam")} conforme o mês`;
 
     /* ---------- 3. Correlação ---------- */
     const cOrd = [...corr].sort((a, b) => b.rho - a.rho);
@@ -169,7 +180,7 @@
       `O par mais associado é ${forte.tipo_crime_a} × ${forte.tipo_crime_b}, com ρ = ${num(forte.rho, 2)}: ` +
       `municípios com taxa alta num tendem a tê-la alta no outro. As demais associações são bem mais fracas, ` +
       `o que indica que os tipos de violência não se distribuem todos do mesmo jeito pelo território.`;
-    $("#s-correlacao").textContent = `par mais forte: ρ = ${num(forte.rho, 2)}`;
+    $("#s-correlacao").textContent = lista([forte.tipo_crime_a, forte.tipo_crime_b]);
 
     /* ---------- 4. Quebra estrutural ---------- */
     const chOrd = ORDEM.map(t => chow.find(r => r.tipo_crime === t)).filter(Boolean);
@@ -196,10 +207,10 @@
     });
     const qSig = chOrd.filter(r => r.significativo_5pct).map(r => r.tipo_crime);
     $("#r-quebra").textContent =
-      `${qSig.join(", ")} apresentam quebra significativa em torno de maio de 2024. ` +
+      `${lista(qSig)} ${plural(qSig.length, "apresenta", "apresentam")} quebra significativa em torno de maio de 2024. ` +
       `A inclinação muda de sinal em vários tipos: séries que vinham caindo passam a subir. ` +
       `O teste localiza a mudança no tempo, não estabelece que as enchentes a causaram.`;
-    $("#s-quebra").textContent = `${qSig.length} de 5 tipos com quebra`;
+    $("#s-quebra").textContent = `${qSig.length} dos ${N_TIPOS} tipos ${plural(qSig.length, "mudou", "mudaram")}`;
 
     $("#carregando").hidden = true;
     $("#conteudo").hidden = false;
