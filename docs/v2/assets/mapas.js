@@ -16,6 +16,11 @@
     .replace(/(^|[\s'\-])([a-zà-ú])/g, (m,a,b) => a + b.toUpperCase())
     .replace(/\b(Da|De|Do|Das|Dos|E)\b/g, w => w.toLowerCase());
 
+  // Nome oficial do IBGE, com acento (municipios_nomes.json, gerado pelo build);
+  // município ausente do arquivo aparece como na fonte, só com a caixa ajustada.
+  let NOMES = {};
+  const nomeExib = mun => NOMES[mun] || titulo(mun);
+
   let RESUMO = null, PORMUN = {}, GEO = null, MAPA_PIPE = null, mapa = null, camada = null;
   let RAMPA = [], PISO = null, ABAIXO_PISO = new Set();
   let tipo = "Ameaça", medida = "taxa", selecionado = null;
@@ -83,7 +88,7 @@
     const abaixo = ABAIXO_PISO.has(mun);
     $("#painel").hidden = false;
     $("#painel-vazio").hidden = true;
-    $("#painel-nome").textContent = titulo(mun);
+    $("#painel-nome").textContent = nomeExib(mun);
     $("#painel-pop").innerHTML =
       `${fmtInt(r.pop_media)} habitantes (média 2018–2025) · <strong>${fmtInt(r.c_geral)}</strong> registros no período` +
       (abaixo ? ' <span class="flag">abaixo do piso de ' + fmtInt(PISO) + '</span>' : "");
@@ -105,9 +110,10 @@
   Promise.all([
     fetch("../assets/data/maps/municipios_rs.geojson").then(r => r.json()),
     fetch("../assets/data/tables/municipios_resumo_periodo.json").then(r => r.json()),
-    fetch("../assets/data/maps/taxa_por_municipio.json").then(r => r.json())
-  ]).then(([g, r, m]) => {
-    GEO = g; RESUMO = r; MAPA_PIPE = m;
+    fetch("../assets/data/maps/taxa_por_municipio.json").then(r => r.json()),
+    fetch("../assets/data/tables/municipios_nomes.json").then(r => r.json())
+  ]).then(([g, r, m, n]) => {
+    GEO = g; RESUMO = r; MAPA_PIPE = m; NOMES = n;
     RAMPA = m.paleta;
     PISO = m.piso_populacional_instabilidade;
     ABAIXO_PISO = new Set(m.municipios_abaixo_piso);
@@ -130,7 +136,7 @@
         const mun = f.properties.municipio;
         layer.bindTooltip(() => {
           const v = valor(mun, tipo);
-          return `<strong>${titulo(mun)}</strong><br>${medida === "taxa"
+          return `<strong>${nomeExib(mun)}</strong><br>${medida === "taxa"
             ? fmtTaxa(v) + " por 100 mil" : fmtInt(v) + " casos"}`;
         }, { sticky: true });
         layer.on("click", () => { selecionado = mun; redesenhar(); painel(mun); });

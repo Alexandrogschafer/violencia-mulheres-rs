@@ -19,6 +19,10 @@
   const fmtTaxa = n => (n === null || n === undefined) ? "—" : n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
   let SERIE = null, RESUMO = null, chart = null;
+  // Nome oficial do IBGE, com acento (municipios_nomes.json, gerado pelo build);
+  // município ausente do arquivo aparece como na fonte, só com a caixa ajustada.
+  let NOMES = {};
+  const nomeExib = mun => NOMES[mun] || titulo(mun);
   const $ = s => document.querySelector(s);
 
   function titulo(nome) {
@@ -58,7 +62,7 @@
     $("#vazio").hidden = true;
     $("#perfil").hidden = false;
 
-    $("#perfil-nome").textContent = titulo(nome);
+    $("#perfil-nome").textContent = nomeExib(nome);
     $("#perfil-meta").innerHTML =
       `População média 2018–2025: <strong>${fmtInt(reg.pop_media)}</strong> habitantes · ` +
       `<strong>${fmtInt(reg.c_geral)}</strong> registros no período`;
@@ -121,7 +125,7 @@
   }
 
   function montarLista() {
-    $("#lista").innerHTML = RESUMO.map(r => `<option value="${titulo(r.municipio)}"></option>`).join("");
+    $("#lista").innerHTML = RESUMO.map(r => `<option value="${nomeExib(r.municipio)}"></option>`).join("");
   }
 
   const chave = s => s.trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -129,9 +133,12 @@
   function resolver() {
     const q = chave($("#busca").value);
     if (!q) return { erro: "Digite o nome de um município, ou clique no campo para ver a lista." };
-    const exato = RESUMO.find(r => chave(r.municipio) === q);
+    // Aceita tanto a chave da fonte (SANTANA DO LIVRAMENTO) quanto o nome
+    // oficial (Sant'Ana do Livramento), que em alguns municípios difere além do acento.
+    const formas = r => [chave(r.municipio), chave(nomeExib(r.municipio))];
+    const exato = RESUMO.find(r => formas(r).includes(q));
     if (exato) return { nome: exato.municipio };
-    const parcial = RESUMO.filter(r => chave(r.municipio).startsWith(q));
+    const parcial = RESUMO.filter(r => formas(r).some(f => f.startsWith(q)));
     if (parcial.length === 1) return { nome: parcial[0].municipio };
     if (parcial.length > 1)
       return { erro: `${parcial.length} municípios começam com “${$("#busca").value.trim()}”. Escolha um na lista do campo.` };
@@ -158,7 +165,7 @@
       return;
     }
     erro.hidden = true;
-    $("#busca").value = titulo(r.nome);
+    $("#busca").value = nomeExib(r.nome);
     render(r.nome);
     $("#perfil").scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -166,9 +173,10 @@
   Promise.all([
     fetch("../assets/data/tables/municipios_serie_anual.json").then(r => r.json()),
     fetch("../assets/data/tables/municipios_resumo_periodo.json").then(r => r.json()),
-    fetch("../assets/data/maps/taxa_por_municipio.json").then(r => r.json())
-  ]).then(([s, r, m]) => {
-    SERIE = s; RESUMO = r;
+    fetch("../assets/data/maps/taxa_por_municipio.json").then(r => r.json()),
+    fetch("../assets/data/tables/municipios_nomes.json").then(r => r.json())
+  ]).then(([s, r, m, n]) => {
+    SERIE = s; RESUMO = r; NOMES = n;
     PISO = m.piso_populacional_instabilidade;
     ABAIXO_PISO = new Set(m.municipios_abaixo_piso);
     const preencher = (sel, n) => document.querySelectorAll(sel).forEach(e => { e.textContent = fmtInt(n); });
@@ -184,13 +192,13 @@
     $("#busca").addEventListener("input", () => { $("#erro").hidden = true; });
     document.querySelectorAll("[data-atalho]").forEach(b =>
       b.addEventListener("click", () => {
-        $("#busca").value = titulo(b.dataset.atalho);
+        $("#busca").value = nomeExib(b.dataset.atalho);
         visualizar();
       }));
 
     const q = new URLSearchParams(location.search).get("municipio");
     if (q && SERIE.municipios[q.toUpperCase()]) {
-      $("#busca").value = titulo(q.toUpperCase());
+      $("#busca").value = nomeExib(q.toUpperCase());
       render(q.toUpperCase());
     }
   }).catch(() => {
