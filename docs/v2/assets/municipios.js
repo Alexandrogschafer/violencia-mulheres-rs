@@ -6,6 +6,8 @@
     "Feminicídio Tentado": "var(--crime-fem-tentado)",
     "Lesão Corporal": "var(--crime-lesao)"
   };
+  // Mesma ordem do resto do portal: por magnitude, do tipo mais frequente ao mais raro.
+  const ORDEM = ["Ameaça", "Lesão Corporal", "Estupro", "Feminicídio Tentado", "Feminicídio Consumado"];
   const HEX = {
     "Ameaça": "#2a78d6", "Estupro": "#1baf7a", "Feminicídio Consumado": "#eda100",
     "Feminicídio Tentado": "#008300", "Lesão Corporal": "#4a3aa7"
@@ -48,7 +50,8 @@
     const ser = SERIE.municipios[nome];
     if (!reg || !ser) return;
 
-    const tipos = SERIE.tipos;
+    // SERIE.tipos (ordem alfabética do build) indexa ser.c; a exibição segue ORDEM.
+    const tipos = ORDEM.filter(t => SERIE.tipos.includes(t));
     const med = medianas(tipos);
     const abaixoPiso = ABAIXO_PISO.has(nome);
 
@@ -90,9 +93,9 @@
       type: "line",
       data: {
         labels: SERIE.anos,
-        datasets: tipos.map((t, i) => ({
+        datasets: tipos.map(t => ({
           label: t,
-          data: ser.c[i],
+          data: ser.c[SERIE.tipos.indexOf(t)],
           borderColor: HEX[t],
           backgroundColor: HEX[t],
           borderWidth: 2,
