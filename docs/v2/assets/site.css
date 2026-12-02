@@ -451,7 +451,7 @@ details.teste > div {
 }
 
 .teste-tab { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-.teste-tab th { text-align: left; font-weight: 600; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 0 12px 9px 0; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.teste-tab th { text-align: left; font-weight: 600; font-size: 11.5px; letter-spacing: .06em; color: var(--ink-secondary); padding: 0 12px 9px 0; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .teste-tab td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--border); color: var(--ink-secondary); }
 .teste-tab .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .selo { display: inline-block; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: var(--radius-pill); margin-left: 7px; vertical-align: 1px; }
