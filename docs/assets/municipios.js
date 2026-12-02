@@ -171,10 +171,10 @@
   }
 
   Promise.all([
-    fetch("../assets/data/tables/municipios_serie_anual.json").then(r => r.json()),
-    fetch("../assets/data/tables/municipios_resumo_periodo.json").then(r => r.json()),
-    fetch("../assets/data/maps/taxa_por_municipio.json").then(r => r.json()),
-    fetch("../assets/data/tables/municipios_nomes.json").then(r => r.json())
+    fetch("assets/data/tables/municipios_serie_anual.json").then(r => r.json()),
+    fetch("assets/data/tables/municipios_resumo_periodo.json").then(r => r.json()),
+    fetch("assets/data/maps/taxa_por_municipio.json").then(r => r.json()),
+    fetch("assets/data/tables/municipios_nomes.json").then(r => r.json())
   ]).then(([s, r, m, n]) => {
     SERIE = s; RESUMO = r; NOMES = n;
     PISO = m.piso_populacional_instabilidade;

@@ -1,6 +1,6 @@
 (function () {
-  const TABELAS = "../assets/data/tables/";
-  const RELATORIOS = "../assets/data/reports/";
+  const TABELAS = "assets/data/tables/";
+  const RELATORIOS = "assets/data/reports/";
   const HEX = {
     "Ameaça": "#2a78d6", "Estupro": "#1baf7a", "Feminicídio Consumado": "#eda100",
     "Feminicídio Tentado": "#008300", "Lesão Corporal": "#4a3aa7"

@@ -1,10 +1,10 @@
 (function () {
   // Paleta, domínio da rampa por tipo, piso populacional e lista de municípios
-  // abaixo do piso vêm de ../assets/data/maps/taxa_por_municipio.json, gravado
-  // por src/build_site_data.py -- o mesmo arquivo do mapa da versão atual.
+  // abaixo do piso vêm de assets/data/maps/taxa_por_municipio.json, gravado
+  // por src/build_site_data.py -- ponto único das cores do mapa.
   // Só as duas cores de exceção ficam aqui, porque o JSON não as traz: são as
-  // mesmas de src/analysis/mapa_choropleth.py (COR_SEM_DADO, COR_ABAIXO_PISO)
-  // e de docs/assets/js/maps.js. Se mudarem lá, mudar aqui também.
+  // mesmas de src/analysis/mapa_choropleth.py (COR_SEM_DADO, COR_ABAIXO_PISO).
+  // Se mudarem lá, mudar aqui também.
   const COR_SEM_DADO = "#e1e0d9";
   const COR_ABAIXO_PISO = "#c5c0b1";
   const TIPOS = ["Ameaça","Lesão Corporal","Estupro","Feminicídio Tentado","Feminicídio Consumado"];
@@ -108,10 +108,10 @@
   }
 
   Promise.all([
-    fetch("../assets/data/maps/municipios_rs.geojson").then(r => r.json()),
-    fetch("../assets/data/tables/municipios_resumo_periodo.json").then(r => r.json()),
-    fetch("../assets/data/maps/taxa_por_municipio.json").then(r => r.json()),
-    fetch("../assets/data/tables/municipios_nomes.json").then(r => r.json())
+    fetch("assets/data/maps/municipios_rs.geojson").then(r => r.json()),
+    fetch("assets/data/tables/municipios_resumo_periodo.json").then(r => r.json()),
+    fetch("assets/data/maps/taxa_por_municipio.json").then(r => r.json()),
+    fetch("assets/data/tables/municipios_nomes.json").then(r => r.json())
   ]).then(([g, r, m, n]) => {
     GEO = g; RESUMO = r; MAPA_PIPE = m; NOMES = n;
     RAMPA = m.paleta;
