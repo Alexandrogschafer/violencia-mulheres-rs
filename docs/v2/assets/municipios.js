@@ -133,7 +133,22 @@
   function visualizar() {
     const r = resolver();
     const erro = $("#erro");
-    if (r.erro) { erro.hidden = false; erro.textContent = r.erro; return; }
+    if (r.erro) {
+      erro.hidden = false;
+      erro.textContent = r.erro;
+      // Sem resultado: o perfil anterior sai da tela e da URL, para que a mensagem
+      // não pareça se referir a ele.
+      $("#perfil").hidden = true;
+      $("#vazio").hidden = false;
+      if (chart) { chart.destroy(); chart = null; }
+      const params = new URLSearchParams(location.search);
+      if (params.has("municipio")) {
+        params.delete("municipio");
+        const resto = params.toString();
+        history.replaceState(null, "", location.pathname + (resto ? "?" + resto : "") + location.hash);
+      }
+      return;
+    }
     erro.hidden = true;
     $("#busca").value = titulo(r.nome);
     render(r.nome);
