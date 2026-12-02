@@ -441,6 +441,14 @@ details.teste summary::-webkit-details-marker { display: none; }
 details.teste summary::before { content: "▸ "; display: inline-block; transition: transform .15s; }
 details.teste[open] summary::before { content: "▾ "; }
 details.teste > div { padding: 0 20px 18px; overflow-x: auto; }
+/* Sombra na borda direita enquanto houver colunas escondidas: a camada de cima
+   (attachment local) acompanha o fim do conteúdo e a cobre quando se chega lá. */
+details.teste > div {
+  background:
+    linear-gradient(to left, var(--surface-raised) 20px, transparent 40px) right center / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--muted) 45%, transparent), transparent) right center / 16px 100% no-repeat scroll;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
 
 .teste-tab { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .teste-tab th { text-align: left; font-weight: 600; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 0 12px 9px 0; border-bottom: 1px solid var(--border); white-space: nowrap; }
