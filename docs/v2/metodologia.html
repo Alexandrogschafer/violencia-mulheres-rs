@@ -11,7 +11,11 @@
 <header class="site">
   <div class="wrap">
     <a class="brand" href="index.html"><span class="dot"></span> Violência contra as mulheres no RS</a>
-    <nav class="site">
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="menu-principal" hidden>
+      <svg class="nav-toggle-icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+      <span>Menu</span>
+    </button>
+    <nav class="site" id="menu-principal" aria-label="Principal">
       <ul>
         <li><a href="projeto.html">O projeto</a></li>
         <li><a href="metodologia.html" class="is-current">Como foi feito</a></li>
@@ -65,5 +69,6 @@
     </nav>
   </div>
 </footer>
+<script src="assets/nav.js"></script>
 </body>
 </html>

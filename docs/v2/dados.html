@@ -11,7 +11,11 @@
 <header class="site">
   <div class="wrap">
     <a class="brand" href="index.html"><span class="dot"></span> Violência contra as mulheres no RS</a>
-    <nav class="site">
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="menu-principal" hidden>
+      <svg class="nav-toggle-icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+      <span>Menu</span>
+    </button>
+    <nav class="site" id="menu-principal" aria-label="Principal">
       <ul>
         <li><a href="projeto.html">O projeto</a></li>
         <li><a href="metodologia.html">Como foi feito</a></li>
@@ -39,7 +43,7 @@
         <h3>Dataset principal</h3>
         <p>Um registro por município × ano × tipo de violência, com casos, população e taxa. Recorte 2012–2026.</p>
         <p class="dl-meta"><code>violencia_rs_municipio_ano.csv</code> · 36.780 registros</p>
-        <a class="btn btn-accent" href="#">Baixar CSV</a>
+        <a class="btn btn-accent" href="https://github.com/Alexandrogschafer/violencia-mulheres-rs/raw/master/data/processed/violencia_rs_municipio_ano.csv" download>Baixar CSV</a>
       </div>
       <div class="dl-card">
         <span class="tag t-terra">Consolidado</span>
@@ -53,7 +57,7 @@
         <h3>Malha municipal</h3>
         <p>Limites dos 497 municípios do RS, do IBGE, generalizados em qualidade intermediária para uso na web.</p>
         <p class="dl-meta"><code>municipios_rs.geojson</code> · 497 feições</p>
-        <a class="btn btn-ghost" href="#">Baixar GeoJSON</a>
+        <a class="btn btn-ghost" href="../assets/data/maps/municipios_rs.geojson" download>Baixar GeoJSON</a>
       </div>
     </div>
   </div>
@@ -62,7 +66,7 @@
 <section>
   <div class="wrap">
     <h2>Dicionário de dados</h2>
-    <p class="sub">Colunas de <code>violencia_rs_municipio_ano.csv</code>.</p>
+    <p class="sub">Colunas de <code>violencia_rs_municipio_ano.csv</code>. A versão completa, com cobertura e limitações, está no <a href="https://github.com/Alexandrogschafer/violencia-mulheres-rs/blob/master/data/processed/README.md" target="_blank" rel="noopener">dicionário de dados do repositório</a>.</p>
     <table class="teste-tab dic">
       <thead><tr><th>Coluna</th><th>Descrição</th></tr></thead>
       <tbody>
@@ -82,8 +86,8 @@
     <h2>Código e dados brutos</h2>
     <p style="max-width:92ch;color:var(--ink-secondary)">As planilhas originais da SIP/PROCERGS e o código completo de extração e análise estão no repositório, com as tabelas de população do IBGE, a malha municipal e todas as tabelas intermediárias, regeneráveis rodando o pipeline localmente.</p>
     <div class="cta-row" style="margin-top:22px">
-      <a class="btn btn-primary" href="#">Ver repositório</a>
-      <a class="btn btn-ghost" href="#">Arquivo no Zenodo (DOI)</a>
+      <a class="btn btn-primary" href="https://github.com/Alexandrogschafer/violencia-mulheres-rs" target="_blank" rel="noopener">Ver repositório</a>
+      <a class="btn btn-ghost" href="https://doi.org/10.5281/zenodo.21403499" target="_blank" rel="noopener">Arquivo no Zenodo (DOI)</a>
     </div>
   </div>
 </section>
@@ -117,5 +121,6 @@
   </div>
 </footer>
 <script src="assets/dados.js"></script>
+<script src="assets/nav.js"></script>
 </body>
 </html>

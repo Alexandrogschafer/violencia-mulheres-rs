@@ -11,7 +11,11 @@
 <header class="site">
   <div class="wrap">
     <a class="brand" href="index.html"><span class="dot"></span> Violência contra as mulheres no RS</a>
-    <nav class="site">
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="menu-principal" hidden>
+      <svg class="nav-toggle-icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+      <span>Menu</span>
+    </button>
+    <nav class="site" id="menu-principal" aria-label="Principal">
       <ul>
         <li><a href="projeto.html">O projeto</a></li>
         <li><a href="metodologia.html">Como foi feito</a></li>
@@ -100,7 +104,7 @@
         <h3>Precisa de ajuda?</h3>
         <p>A Central de Atendimento à Mulher é gratuita e funciona 24 horas.</p>
       </div>
-      <a class="btn btn-accent" href="#">Ligue 180</a>
+      <a class="btn btn-accent" href="tel:180">Ligue 180</a>
     </div>
 
   </div>
@@ -121,7 +125,7 @@
       <div>
         <h2>Licença e fonte</h2>
         <p class="sub" style="margin-bottom:16px">CC BY 4.0</p>
-        <p style="font-size:14.5px;color:var(--ink-secondary);margin:0">Dados do SIP/PROCERGS. Código, notebooks e dados brutos no <a href="#">repositório do GitHub</a>; arquivo depositado no <a href="#">Zenodo</a>.</p>
+        <p style="font-size:14.5px;color:var(--ink-secondary);margin:0">Dados do SIP/PROCERGS. Código, notebooks e dados brutos no <a href="https://github.com/Alexandrogschafer/violencia-mulheres-rs" target="_blank" rel="noopener">repositório do GitHub</a>; arquivo depositado no <a href="https://doi.org/10.5281/zenodo.21403499" target="_blank" rel="noopener">Zenodo</a>.</p>
       </div>
     </div>
   </div>
@@ -156,5 +160,6 @@
     </nav>
   </div>
 </footer>
+<script src="assets/nav.js"></script>
 </body>
 </html>
