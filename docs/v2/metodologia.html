@@ -53,6 +53,14 @@
     </div>
   </div>
 </section>
+<section>
+  <div class="wrap">
+    <h2>Registro de acesso</h2>
+    <p style="max-width:92ch;color:var(--ink-secondary)">Este portal conta as visitas com o GoatCounter, um contador de código aberto. O registro é agregado e guarda a página visitada, o endereço de onde o visitante veio, o idioma e o tipo de navegador, o país e o tamanho da tela. Não há cookies e não há identificador que acompanhe uma pessoa entre visitas. Nenhum dado é repassado a terceiros para publicidade.</p>
+    <p style="max-width:92ch;color:var(--ink-secondary)">A página de consulta monta o endereço com o nome do município pesquisado. Esse trecho é descartado antes do registro: não fica registro de quais municípios são consultados.</p>
+    <p style="max-width:92ch;color:var(--ink-secondary)">A contagem existe porque o portal é também objeto de pesquisa, e precisamos saber se ele é usado e quais páginas são procuradas.</p>
+  </div>
+</section>
 <footer class="site">
   <div class="wrap">
     <p style="margin:0 0 8px"><strong style="color:var(--ink-primary);font-family:var(--font-display)">Violência contra as mulheres no RS</strong></p>
@@ -70,5 +78,12 @@
   </div>
 </footer>
 <script src="assets/nav.js"></script>
+<script>
+  window.goatcounter = {
+    path: function () { return location.pathname; }
+  };
+</script>
+<script data-goatcounter="https://violenciamulheresrs.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
